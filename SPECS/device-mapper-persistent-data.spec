@@ -1,18 +1,15 @@
 #
-# Copyright (C) 2011-2013 Red Hat, Inc
+# Copyright (C) 2011-2014 Red Hat, Inc
 #
-Summary: Device-mapper thin provisioning tools
+Summary: Device-mapper Persistent Data Tools
 Name: device-mapper-persistent-data
-Version: 0.2.8
-Release: 2%{?dist}
+Version: 0.3.2
+Release: 1%{?dist}
 License: GPLv3+
 Group: System Environment/Base
 URL: https://github.com/jthornber/thin-provisioning-tools
 Source0: https://github.com/jthornber/thin-provisioning-tools/archive/thin-provisioning-tools-v%{version}.tar.bz2
 # Source1: https://github.com/jthornber/thin-provisioning-tools/archive/v%{version}.tar.gz
-Patch0: device-mapper-persistent-data-0.2.8-1-missing-man-pages.patch
-Patch1: device-mapper-persistent-data-0.2.8-1-missing-installs.patch
-Patch2: device-mapper-persistent-data-0.2.8-2-bz1022834.patch
 BuildRequires: autoconf, expat-devel, libstdc++-devel, boost-devel
 Requires: expat
 
@@ -20,13 +17,11 @@ Requires: expat
 thin-provisioning-tools contains check,dump,restore,repair,rmap
 and metadata_size tools to manage device-mapper thin provisioning
 target metadata devices; cache check,dump,restore and repair tools
-to manage device-mapper cache metadata devices are included.
+to manage device-mapper cache metadata devices are included and
+era check, dump and invalidate to manage snapshot eras
 
 %prep
 %setup -q -n thin-provisioning-tools-%{version}
-%patch0 -p1
-%patch1 -p1
-%patch2 -p1
 echo %{version}-%{release} > VERSION
 
 %build
@@ -55,6 +50,9 @@ make DESTDIR=%{buildroot} MANDIR=%{_mandir} install
 %{_sbindir}/cache_dump
 %{_sbindir}/cache_restore
 %{_sbindir}/cache_repair
+%{_sbindir}/era_check
+%{_sbindir}/era_dump
+%{_sbindir}/era_invalidate
 %{_sbindir}/thin_check
 %{_sbindir}/thin_dump
 %{_sbindir}/thin_metadata_size
@@ -63,6 +61,21 @@ make DESTDIR=%{buildroot} MANDIR=%{_mandir} install
 %{_sbindir}/thin_rmap
 
 %changelog
+* Wed Apr 2 2014 Heinz Mauelshagen <heinzm@redhat.com> - 0.3.2-1
+- Resolves: #1081546
+
+* Thu Mar 28 2014 Heinz Mauelshagen <heinzm@redhat.com> - 0.3.0-1
+- Resolves: #1081546
+
+* Fri Feb 28 2014 Heinz Mauelshagen <heinzm@redhat.com> - 0.2.8-5
+- Resolves: #1057951
+
+* Fri Jan 24 2014 Daniel Mach <dmach@redhat.com> - 0.2.8-4
+- Mass rebuild 2014-01-24
+
+* Fri Dec 27 2013 Daniel Mach <dmach@redhat.com> - 0.2.8-3
+- Mass rebuild 2013-12-27
+
 * Wed Oct 30 2013 Heinz Mauelshagen <heinzm@redhat.com> - 0.2.8-2
 - Resolves: #1022834
 
