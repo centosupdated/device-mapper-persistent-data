@@ -4,7 +4,7 @@
 
 Summary: Device-mapper Persistent Data Tools
 Name: device-mapper-persistent-data
-Version: 0.6.2
+Version: 0.6.3
 Release: 1%{?dist}
 License: GPLv3+
 Group: System Environment/Base
@@ -82,7 +82,24 @@ make DESTDIR=%{buildroot} MANDIR=%{_mandir} install
 %{_sbindir}/thin_trim
 
 %changelog
-* Fri Jul 15 2016 Peter Rajnoha <prajnoha@redhat.com> - 0.6.2-1
+* Fri Jul 22 2016 Peter Rajnoha <prajnoha@redhat.com> - 0.6.3-1
+- Fix regression in thin_repair and thin_restore so it works again
+  when using device as output.
+
+* Thu Jul 21 2016 Peter Rajnoha <prajnoha@redhat.com> - 0.6.2-2
+- Improve documentation and messages on output file preallocation
+  when using thin_repair and thin_restore.
+
+* Mon Jul 11 2016 Peter Rajnoha <prajnoha@redhat.com> - 0.6.2-1
+- Fixes providing proper use of compiler flags.
+
+* Wed May 04 2016 Peter Rajnoha <prajnoha@redhat.com> - 0.6.2-0.1.rc8
+- Fixes for thin_trim and thin_repair.
+
+* Wed Mar 09 2016 Peter Rajnoha <prajnoha@redhat.com> - 0.6.2-0.1.rc6
+- Add new fields to thin_ls: MAPPED_BYTES, EXCLUSIVE_BYTES and SHARED_BYTES.
+
+* Tue Mar 08 2016 Peter Rajnoha <prajnoha@redhat.com> - 0.6.2-0.1.rc5
 - New thin_ls command.
 - era_invalidate may be run on live metadata if the --metadata-snap
   option is given.
