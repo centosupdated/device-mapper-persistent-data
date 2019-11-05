@@ -4,8 +4,8 @@
 
 Summary: Device-mapper Persistent Data Tools
 Name: device-mapper-persistent-data
-Version: 0.7.6
-Release: 1%{?dist}
+Version: 0.8.5
+Release: 2%{?dist}
 License: GPLv3+
 Group: System Environment/Base
 URL: https://github.com/jthornber/thin-provisioning-tools
@@ -83,6 +83,12 @@ make DESTDIR=%{buildroot} MANDIR=%{_mandir} install
 #% {_sbindir}/thin_show_duplicates
 
 %changelog
+* Tue Jun 04 2019 Marian Csontos <mcsontos@redhat.com> - 0.8.5-2
+- Bump release
+
+* Tue Jun 04 2019 Marian Csontos <mcsontos@redhat.com> - 0.8.5-1
+- Update to latest upstream version
+
 * Tue Apr 24 2018 Marian Csontos <mcsontos@redhat.com> - 0.7.6-1
 - Update to latest upstream version
 
