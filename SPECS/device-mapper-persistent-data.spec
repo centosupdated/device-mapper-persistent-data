@@ -5,13 +5,16 @@
 Summary: Device-mapper Persistent Data Tools
 Name: device-mapper-persistent-data
 Version: 0.8.5
-Release: 2%{?dist}
+Release: 3%{?dist}
 License: GPLv3+
 Group: System Environment/Base
 URL: https://github.com/jthornber/thin-provisioning-tools
 #Source0: https://github.com/jthornber/thin-provisioning-tools/archive/thin-provisioning-tools-% {version}.tar.gz
 Source0: https://github.com/jthornber/thin-provisioning-tools/archive/v%{version}.tar.gz
 Patch0: device-mapper-persistent-data-avoid-strip.patch
+Patch1: dmpd-remove-pool-inactive-from-thin_trim-man-page.patch
+Patch2: dmpd-thin_repair-cache_repair-Check-input-file-exists-earlier.patch
+Patch3: dmpd-tests-lib-bcache-rename-raise-raise_.patch
 
 BuildRequires: autoconf, expat-devel, libaio-devel, libstdc++-devel, boost-devel, gcc-c++
 Requires: expat
@@ -27,6 +30,9 @@ snapshot eras
 %prep
 %setup -q -n thin-provisioning-tools-%{version}
 %patch0 -p1 -b .avoid_strip
+%patch1 -p1 -b .remove_pool_inactive_option
+%patch2 -p1 -b .check_input_file_erlier
+%patch3 -p1 -b .backup3
 echo %{version}-%{release} > VERSION
 
 %build
@@ -83,6 +89,10 @@ make DESTDIR=%{buildroot} MANDIR=%{_mandir} install
 #% {_sbindir}/thin_show_duplicates
 
 %changelog
+* Wed Nov 27 2019 Marian Csontos <mcsontos@redhat.com> - 0.8.5-3
+- Remove obsolete pool-inactive option from thin_trim man page.
+- Check input file exists eralier, and prevent writing incorrect metadata.
+
 * Tue Jun 04 2019 Marian Csontos <mcsontos@redhat.com> - 0.8.5-2
 - Bump release
 
