@@ -5,7 +5,7 @@
 Summary: Device-mapper Persistent Data Tools
 Name: device-mapper-persistent-data
 Version: 0.8.5
-Release: 1%{?dist}
+Release: 2%{?dist}
 License: GPLv3+
 Group: System Environment/Base
 URL: https://github.com/jthornber/thin-provisioning-tools
@@ -13,6 +13,8 @@ URL: https://github.com/jthornber/thin-provisioning-tools
 Source0: https://github.com/jthornber/thin-provisioning-tools/archive/v%{version}.tar.gz
 Patch0: device-mapper-persistent-data-avoid-strip.patch
 Patch1: dmpd-space-map-noop-explicit-option-return.patch
+# BZ 1528261:
+Patch2: dmpd-remove-pool-inactive-from-thin_trim-man-page.patch
 
 BuildRequires: autoconf, expat-devel, libaio-devel, libstdc++-devel, boost-devel
 Requires: expat
@@ -29,6 +31,7 @@ snapshot eras
 %setup -q -n thin-provisioning-tools-%{version}
 %patch0 -p1 -b .avoid_strip
 %patch1 -p1 -b .explicit_option_return
+%patch2 -p1 -b .remove_pool_inactive_option
 echo %{version}-%{release} > VERSION
 
 %build
@@ -84,6 +87,9 @@ make DESTDIR=%{buildroot} MANDIR=%{_mandir} install
 %{_sbindir}/thin_trim
 
 %changelog
+* Tue Nov 19 2019 Marian Csontos <mcsontos@redhat.com> - 0.8.5-2
+- Remove obsolete pool-inactive option from thin_trim man page.
+
 * Mon Jun 10 2019 Marian Csontos <mcsontos@redhat.com> - 0.8.5-1
 - Additional fixes for thin_dump and thin_repair.
 
