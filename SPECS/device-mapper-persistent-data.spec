@@ -5,7 +5,7 @@
 Summary: Device-mapper Persistent Data Tools
 Name: device-mapper-persistent-data
 Version: 0.8.5
-Release: 3%{?dist}
+Release: 4%{?dist}
 License: GPLv3+
 Group: System Environment/Base
 URL: https://github.com/jthornber/thin-provisioning-tools
@@ -15,6 +15,8 @@ Patch0: device-mapper-persistent-data-avoid-strip.patch
 Patch1: dmpd-remove-pool-inactive-from-thin_trim-man-page.patch
 Patch2: dmpd-thin_repair-cache_repair-Check-input-file-exists-earlier.patch
 Patch3: dmpd-tests-lib-bcache-rename-raise-raise_.patch
+# BZ 1868235:
+Patch4: dmpd-0_9_0-thin_check-dump-Under-populated-nodes-are-now-non-fatal.patch
 
 BuildRequires: autoconf, expat-devel, libaio-devel, libstdc++-devel, boost-devel, gcc-c++
 Requires: expat
@@ -33,6 +35,7 @@ snapshot eras
 %patch1 -p1 -b .remove_pool_inactive_option
 %patch2 -p1 -b .check_input_file_erlier
 %patch3 -p1 -b .backup3
+%patch4 -p1 -b .underful_btree
 echo %{version}-%{release} > VERSION
 
 %build
@@ -89,6 +92,9 @@ make DESTDIR=%{buildroot} MANDIR=%{_mandir} install
 #% {_sbindir}/thin_show_duplicates
 
 %changelog
+* Fri Aug 21 2020 Marian Csontos <mcsontos@redhat.com> - 0.8.5-4
+- Under-populated btree nodes are non fatal to thin_check.
+
 * Wed Nov 27 2019 Marian Csontos <mcsontos@redhat.com> - 0.8.5-3
 - Remove obsolete pool-inactive option from thin_trim man page.
 - Check input file exists eralier, and prevent writing incorrect metadata.
