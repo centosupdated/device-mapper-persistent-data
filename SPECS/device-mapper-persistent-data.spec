@@ -5,7 +5,7 @@
 Summary: Device-mapper Persistent Data Tools
 Name: device-mapper-persistent-data
 Version: 0.8.5
-Release: 3%{?dist}
+Release: 3%{?dist}.2
 License: GPLv3+
 Group: System Environment/Base
 URL: https://github.com/jthornber/thin-provisioning-tools
@@ -16,7 +16,10 @@ Patch1: dmpd-space-map-noop-explicit-option-return.patch
 # BZ 1528261:
 Patch2: dmpd-remove-pool-inactive-from-thin_trim-man-page.patch
 # BZ 1499781:
-patch3: dmpd-thin_repair-cache_repair-Check-input-file-exists-earlier.patch
+Patch3: dmpd-thin_repair-cache_repair-Check-input-file-exists-earlier.patch
+# BZ 1834944:
+Patch4: dmpd-thin_check-Under-populated-nodes-are-now-non-fatal.patch
+Patch5: dmpd-Count-under-populated-nodes-if-the-option-is-provided.patch
 
 BuildRequires: autoconf, expat-devel, libaio-devel, libstdc++-devel, boost-devel
 Requires: expat
@@ -35,6 +38,8 @@ snapshot eras
 %patch1 -p1 -b .explicit_option_return
 %patch2 -p1 -b .remove_pool_inactive_option
 %patch3 -p1 -b .repair_check_input_file_exists_earlier
+%patch4 -p1 -b .thin_check_under_populated_nodes_fatal
+%patch5 -p1 -b .count_under_populated_nodes
 echo %{version}-%{release} > VERSION
 
 %build
@@ -90,6 +95,12 @@ make DESTDIR=%{buildroot} MANDIR=%{_mandir} install
 %{_sbindir}/thin_trim
 
 %changelog
+* Mon Sep 21 2020 Marian Csontos <mcsontos@redhat.com> - 0.8.5-3.el7_9.2
+- Rebuild for Z stream.
+
+* Wed Sep 16 2020 Marian Csontos <mcsontos@redhat.com> - 0.8.5-3.el7_9.1
+- Underpopulated nodes are considered non fatal error by thin_check.
+
 * Mon Apr 20 2020 Marian Csontos <mcsontos@redhat.com> - 0.8.5-3
 - Check input file exists earlier.
 
