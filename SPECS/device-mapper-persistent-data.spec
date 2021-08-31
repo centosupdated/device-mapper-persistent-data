@@ -10,7 +10,7 @@
 Summary: Device-mapper Persistent Data Tools
 Name: device-mapper-persistent-data
 Version: 0.9.0
-Release: 3%{?dist}%{?release_suffix}
+Release: 4%{?dist}%{?release_suffix}
 License: GPLv3+
 URL: https://github.com/jthornber/thin-provisioning-tools
 #Source0: https://github.com/jthornber/thin-provisioning-tools/archive/thin-provisioning-tools-%%{version}.tar.gz
@@ -34,6 +34,8 @@ Patch13: 0012-thin_delta-Clean-up-duplicated-code.patch
 Patch14: 0013-build-Remove-lboost_iostreams-linker-flag.patch
 # Fix usize vs u32 compilation issues with rust 1.53:
 Patch15: 0014-cargo-update.patch
+# BZ 1993290:
+Patch16: 0015-thin-Clear-superblock-flags-in-restored-metadata.patch
 
 BuildRequires: autoconf, expat-devel, libaio-devel, libstdc++-devel, boost-devel, gcc-c++
 Requires: expat
@@ -85,6 +87,7 @@ END
 %patch13 -p1 -b .backup13
 %patch14 -p1 -b .backup14
 # NOTE: patch 15 is above at the rust setup
+%patch16 -p1 -b .backup16
 echo %{version}-%{release} > VERSION
 
 %build
@@ -155,6 +158,9 @@ make DESTDIR=%{buildroot} MANDIR=%{_mandir} install-rust-tools
 #% {_sbindir}/thin_show_duplicates
 
 %changelog
+* Tue Aug 16 2021 Marian Csontos <mcsontos@redhat.com> - 0.9.0-4
+- Fix thin_repair clearing needs_check flag in repaired metadata.
+
 * Mon Jun 28 2021 Marian Csontos <mcsontos@redhat.com> - 0.9.0-3
 - Fix rust-1.53 compilation issues.
 
