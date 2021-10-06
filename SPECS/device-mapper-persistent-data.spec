@@ -2,24 +2,49 @@
 # Copyright (C) 2011-2017 Red Hat, Inc
 #
 
+# The suffix for tarball and directory:
+#%%global version_suffix -rc2
+# The release suffix for RPMs:
+#%%global release_suffix .test3
+
 Summary: Device-mapper Persistent Data Tools
 Name: device-mapper-persistent-data
-Version: 0.8.5
-Release: 4%{?dist}
+Version: 0.9.0
+Release: 4%{?dist}%{?release_suffix}
 License: GPLv3+
-Group: System Environment/Base
 URL: https://github.com/jthornber/thin-provisioning-tools
-#Source0: https://github.com/jthornber/thin-provisioning-tools/archive/thin-provisioning-tools-% {version}.tar.gz
-Source0: https://github.com/jthornber/thin-provisioning-tools/archive/v%{version}.tar.gz
+#Source0: https://github.com/jthornber/thin-provisioning-tools/archive/thin-provisioning-tools-%%{version}.tar.gz
+Source0: https://github.com/jthornber/thin-provisioning-tools/archive/v%{version}%{?version_suffix}.tar.gz
+Source1: dmpd090-vendor3.tar.gz
 Patch0: device-mapper-persistent-data-avoid-strip.patch
-Patch1: dmpd-remove-pool-inactive-from-thin_trim-man-page.patch
-Patch2: dmpd-thin_repair-cache_repair-Check-input-file-exists-earlier.patch
-Patch3: dmpd-tests-lib-bcache-rename-raise-raise_.patch
-# BZ 1868235:
-Patch4: dmpd-0_9_0-thin_check-dump-Under-populated-nodes-are-now-non-fatal.patch
+Patch1: 0001-Update-dependencies.patch
+Patch2: 0001-all-Fix-resource-leaks.patch
+Patch3: 0002-thin_show_metadata-Fix-out-of-bounds-access.patch
+Patch4: 0003-build-Fix-customized-emitter-linkage.patch
+Patch5: 0004-thin_dump-Fix-leaked-shared-object-handle.patch
+Patch6: 0005-thin_show_duplicates-Fix-potential-errors.patch
+Patch7: 0006-thin_metadata_size-Fix-potential-string-overflow.patch
+Patch8: 0007-all-Fix-uninitialized-class-members.patch
+Patch9: 0008-thin_dump-Fix-warnings-on-potential-NULL-pointer.patch
+Patch10: 0009-build-Remove-unused-sources-from-the-regular-build.patch
+Patch11: 0010-all-Remove-unreachable-code.patch
+Patch12: 0011-file_utils-Fix-resource-leak.patch
+Patch13: 0012-thin_delta-Clean-up-duplicated-code.patch
+# BZ 1974781:
+Patch14: 0013-build-Remove-lboost_iostreams-linker-flag.patch
+# Fix usize vs u32 compilation issues with rust 1.53:
+Patch15: 0014-cargo-update.patch
+# BZ 1993290:
+Patch16: 0015-thin-Clear-superblock-flags-in-restored-metadata.patch
 
 BuildRequires: autoconf, expat-devel, libaio-devel, libstdc++-devel, boost-devel, gcc-c++
 Requires: expat
+%ifarch %{rust_arches}
+BuildRequires: rust-toolset
+BuildRequires: rust >= 1.35
+BuildRequires: cargo
+%endif
+BuildRequires: make
 
 %description
 thin-provisioning-tools contains check,dump,restore,repair,rmap
@@ -30,23 +55,56 @@ are included and era check, dump, restore and invalidate to manage
 snapshot eras
 
 %prep
-%setup -q -n thin-provisioning-tools-%{version}
+%setup -q -n thin-provisioning-tools-%{version}%{?version_suffix}
+%ifarch %{rust_arches}
+%patch1 -p1 -b .toml_update
+%patch15 -p1 -b .backup15
+#%%cargo_prep
+#%%cargo_generate_buildrequires
+tar xf %{SOURCE1}
+mkdir -p .cargo
+cat > .cargo/config <<END
+[source.crates-io]
+replace-with = "vendored-sources"
+
+[source.vendored-sources]
+directory = "vendor"
+
+END
+%endif
 %patch0 -p1 -b .avoid_strip
-%patch1 -p1 -b .remove_pool_inactive_option
-%patch2 -p1 -b .check_input_file_erlier
+%patch2 -p1 -b .backup2
 %patch3 -p1 -b .backup3
-%patch4 -p1 -b .underful_btree
+%patch4 -p1 -b .backup4
+%patch5 -p1 -b .backup5
+%patch6 -p1 -b .backup6
+%patch7 -p1 -b .backup7
+%patch8 -p1 -b .backup8
+%patch9 -p1 -b .backup9
+%patch10 -p1 -b .backup10
+%patch11 -p1 -b .backup11
+%patch12 -p1 -b .backup12
+%patch13 -p1 -b .backup13
+%patch14 -p1 -b .backup14
+# NOTE: patch 15 is above at the rust setup
+%patch16 -p1 -b .backup16
 echo %{version}-%{release} > VERSION
 
 %build
 autoconf
 %configure --with-optimisation=
 make %{?_smp_mflags} V=
+%ifarch %{rust_arches}
+%cargo_build
+%endif
 
 %install
 make DESTDIR=%{buildroot} MANDIR=%{_mandir} install
-
-%clean
+%ifarch %{rust_arches}
+make DESTDIR=%{buildroot} MANDIR=%{_mandir} install-rust-tools
+# cargo_install installs into /usr/bin
+#%%cargo_install
+%endif
 
 %files
 %doc COPYING README.md
@@ -69,6 +127,10 @@ make DESTDIR=%{buildroot} MANDIR=%{_mandir} install
 %{_mandir}/man8/thin_restore.8.gz
 %{_mandir}/man8/thin_rmap.8.gz
 %{_mandir}/man8/thin_trim.8.gz
+%ifarch %{rust_arches}
+%{_mandir}/man8/thin_metadata_pack.8.gz
+%{_mandir}/man8/thin_metadata_unpack.8.gz
+%endif
 %{_sbindir}/pdata_tools
 %{_sbindir}/cache_check
 %{_sbindir}/cache_dump
@@ -89,9 +151,28 @@ make DESTDIR=%{buildroot} MANDIR=%{_mandir} install
 %{_sbindir}/thin_restore
 %{_sbindir}/thin_rmap
 %{_sbindir}/thin_trim
+%ifarch %{rust_arches}
+%{_sbindir}/thin_metadata_pack
+%{_sbindir}/thin_metadata_unpack
+%endif
 #% {_sbindir}/thin_show_duplicates
 
 %changelog
+* Tue Aug 16 2021 Marian Csontos <mcsontos@redhat.com> - 0.9.0-4
+- Fix thin_repair clearing needs_check flag in repaired metadata.
+
+* Mon Jun 28 2021 Marian Csontos <mcsontos@redhat.com> - 0.9.0-3
+- Fix rust-1.53 compilation issues.
+
+* Thu Jun 24 2021 Jonathan Wakely <jwakely@redhat.com> - 0.9.0-2
+- Remove libboost_iostreams dependency.
+
+* Mon Jun 14 2021 Marian Csontos <mcsontos@redhat.com> - 0.9.0-1
+- Update to upstream version 0.9.0.
+- Fix important issues found by static analysis.
+- Update crc32c to version 0.5 supporting non x86 architectures.
+- New tools thin_metadata_pack and thin_metadata_unpack.
+
 * Fri Aug 21 2020 Marian Csontos <mcsontos@redhat.com> - 0.8.5-4
 - Under-populated btree nodes are non fatal to thin_check.
 
