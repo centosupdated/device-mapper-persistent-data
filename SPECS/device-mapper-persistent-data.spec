@@ -8,7 +8,7 @@
 Summary: Device-mapper Persistent Data Tools
 Name: device-mapper-persistent-data
 Version: 0.9.0
-Release: 10%{?dist}%{?release_suffix}
+Release: 11%{?dist}%{?release_suffix}
 License: GPLv3+
 URL: https://github.com/jthornber/thin-provisioning-tools
 #Source0: https://github.com/jthornber/thin-provisioning-tools/archive/thin-provisioning-tools-%%{version}.tar.gz
@@ -31,6 +31,11 @@ Patch12: 0011-file_utils-Fix-resource-leak.patch
 Patch13: 0012-thin_delta-Clean-up-duplicated-code.patch
 Patch14: 0013-build-Remove-lboost_iostreams-linker-flag.patch
 Patch15: 0014-cargo-update.patch
+# BZ 202066{0,1,2}:
+Patch16: 0015-thin-Clear-superblock-flags-in-restored-metadata.patch
+Patch17: 0016-thin_repair-thin_dump-Fix-sorting-of-data-mapping-ca.patch
+Patch18: 0017-thin_repair-thin_dump-Change-the-label-type-for-empt.patch
+Patch19: 0018-thin_repair-thin_dump-Check-consistency-of-thin_ids-.patch
 
 BuildRequires: autoconf, expat-devel, libaio-devel, libstdc++-devel, boost-devel, gcc-c++
 Requires: expat
@@ -86,6 +91,10 @@ END
 %patch13 -p1 -b .backup13
 %patch14 -p1 -b .backup14
 # NOTE: patch 15 is above at the rust setup
+%patch16 -p1 -b .backup16
+%patch17 -p1 -b .backup17
+%patch18 -p1 -b .backup18
+%patch19 -p1 -b .backup19
 echo %{version}-%{release} > VERSION
 
 %if 0%{?rhel}
@@ -162,6 +171,9 @@ make DESTDIR=%{buildroot} MANDIR=%{_mandir} install-rust-tools
 #% {_sbindir}/thin_show_duplicates
 
 %changelog
+* Fri Nov 05 2021 Marian Csontos <mcsontos@redhat.com> - 0.9.0-11
+- Fix several corner cases in thin_repair.
+
 * Mon Aug 09 2021 Mohan Boddu <mboddu@redhat.com> - 0.9.0-10
 - Rebuilt for IMA sigs, glibc 2.34, aarch64 flags
   Related: rhbz#1991688
