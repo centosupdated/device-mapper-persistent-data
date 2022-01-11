@@ -8,7 +8,7 @@
 Summary: Device-mapper Persistent Data Tools
 Name: device-mapper-persistent-data
 Version: 0.9.0
-Release: 11%{?dist}%{?release_suffix}
+Release: 12%{?dist}%{?release_suffix}
 License: GPLv3+
 URL: https://github.com/jthornber/thin-provisioning-tools
 #Source0: https://github.com/jthornber/thin-provisioning-tools/archive/thin-provisioning-tools-%%{version}.tar.gz
@@ -36,6 +36,8 @@ Patch16: 0015-thin-Clear-superblock-flags-in-restored-metadata.patch
 Patch17: 0016-thin_repair-thin_dump-Fix-sorting-of-data-mapping-ca.patch
 Patch18: 0017-thin_repair-thin_dump-Change-the-label-type-for-empt.patch
 Patch19: 0018-thin_repair-thin_dump-Check-consistency-of-thin_ids-.patch
+# BZ 2030679:
+Patch20: 0019-thin_check-Allow-using-clear-needs-check-and-skip-ma.patch
 
 BuildRequires: autoconf, expat-devel, libaio-devel, libstdc++-devel, boost-devel, gcc-c++
 Requires: expat
@@ -95,6 +97,7 @@ END
 %patch17 -p1 -b .backup17
 %patch18 -p1 -b .backup18
 %patch19 -p1 -b .backup19
+%patch20 -p1 -b .backup20
 echo %{version}-%{release} > VERSION
 
 %if 0%{?rhel}
@@ -171,6 +174,9 @@ make DESTDIR=%{buildroot} MANDIR=%{_mandir} install-rust-tools
 #% {_sbindir}/thin_show_duplicates
 
 %changelog
+* Fri Dec 10 2021 Marian Csontos <mcsontos@redhat.com> - 0.9.0-12
+- Allows --clear-needs-check with --super-block-only or --skip-mappings.
+
 * Fri Nov 05 2021 Marian Csontos <mcsontos@redhat.com> - 0.9.0-11
 - Fix several corner cases in thin_repair.
 
